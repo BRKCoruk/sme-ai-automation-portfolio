@@ -1,5 +1,5 @@
 {
-  "name": "Demo 1 - PDF Invoice Parser to Google Sheets (HITL)",
+  "name": "SME Invoice Parser -> Google Sheets & Telegram (HITL)",
   "nodes": [
     {
       "parameters": {},

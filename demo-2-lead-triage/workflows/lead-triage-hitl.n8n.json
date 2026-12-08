@@ -1,5 +1,5 @@
 {
-  "name": "Demo 2 - Lead Triage with Gmail Draft & HITL Alert",
+  "name": "SME Lead Triage -> Gmail Draft & Telegram (HITL)",
   "nodes": [
     {
       "parameters": {
