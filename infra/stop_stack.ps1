@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Cleanly stops the local SME AI Automation Portfolio services (FastAPI bridge + n8n container).
+Cleanly stops all local SME AI Automation Portfolio services (FastAPI bridge, n8n container, and Ollama).
 #>
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -35,4 +35,15 @@ try {
     Pop-Location
 }
 
-Write-Output "=== Stack Stopped (Ollama left untouched) ==="
+# 3. Stop Ollama processes (frees RAM/VRAM)
+$ollamaProcs = Get-Process -Name "ollama", "ollama app" -ErrorAction SilentlyContinue
+if ($ollamaProcs) {
+    foreach ($proc in $ollamaProcs) {
+        Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+    }
+    Write-Output "[OK] Stopped Ollama (RAM/VRAM freed)"
+} else {
+    Write-Output "[--] Ollama not running"
+}
+
+Write-Output "=== All Stack Services Stopped ==="
