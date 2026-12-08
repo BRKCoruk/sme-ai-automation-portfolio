@@ -137,8 +137,10 @@
     {
       "parameters": {
         "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
-        "text": "={{ $json.notification_text }}",
-        "additionalFields": {}
+        "text": "={{ $json.notification_text.replaceAll('_', '-') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "id": "b1b2c3d4-2006-4000-8000-000000000006",
       "name": "Telegram - Approval Alert",

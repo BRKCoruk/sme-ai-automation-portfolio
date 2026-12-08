@@ -153,8 +153,10 @@
     {
       "parameters": {
         "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
-        "text": "=⚠️ Fatura İnceleme Gerekli (HITL)\nDosya: {{ $json.source_file }}\nSatıcı: {{ $json.vendor || 'Bilinmiyor' }}\nTutar: {{ $json.total_amount }} {{ $json.currency }}\nGüven: {{ $json.confidence }}\nNeden: {{ $json.review_reasons || $json.error }}",
-        "additionalFields": {}
+        "text": "={{ '⚠️ Fatura İnceleme Gerekli (HITL)\\nDosya: ' + ($json.source_file || '').replaceAll('_', '\\\\_') + '\\nSatıcı: ' + ($json.vendor || 'Bilinmiyor') + '\\nTutar: ' + $json.total_amount + ' ' + $json.currency + '\\nGüven: ' + $json.confidence + '\\nNeden: ' + ($json.review_reasons || $json.error || '') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "id": "a1b2c3d4-1007-4000-8000-000000000007",
       "name": "Telegram - Review Alert",
