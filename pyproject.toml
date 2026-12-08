@@ -1,0 +1,32 @@
+[project]
+name = "sme-ai-automation-portfolio"
+version = "0.1.0"
+description = "Low-risk, portable AI and workflow automation demos for SMEs (n8n + Python + OpenAI-compatible LLMs)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.50.0",
+    "pydantic>=2.9.0",
+    "pypdf>=5.0.0",
+    "reportlab>=4.2.0",
+    "openpyxl>=3.1.5",
+    "python-dotenv>=1.0.1",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "httpx>=0.27.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "demo-1-invoice-parser/tests",
+    "demo-2-lead-triage/tests",
+]
+pythonpath = [
+    "demo-1-invoice-parser/src",
+    "demo-2-lead-triage/src",
+]

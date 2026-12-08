@@ -1,0 +1,241 @@
+{
+  "name": "Demo 1 - PDF Invoice Parser to Google Sheets (HITL)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/v1/invoices/extract-batch",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "a1b2c3d4-1002-4000-8000-000000000002",
+      "name": "Extract Invoices (Python API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "approved",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1003-4000-8000-000000000003",
+      "name": "Split Approved",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        720,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "needs_review",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1004-4000-8000-000000000004",
+      "name": "Split Needs Review",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        720,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Onaylananlar",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Source File": "={{ $json.source_file }}",
+            "Vendor": "={{ $json.vendor }}",
+            "Invoice Date": "={{ $json.invoice_date }}",
+            "Invoice Number": "={{ $json.invoice_number }}",
+            "Subtotal": "={{ $json.subtotal }}",
+            "VAT Amount": "={{ $json.vat_amount }}",
+            "Total Amount": "={{ $json.total_amount }}",
+            "Currency": "={{ $json.currency }}",
+            "Confidence": "={{ $json.confidence }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-1005-4000-8000-000000000005",
+      "name": "Google Sheets - Onaylananlar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        980,
+        180
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Inceleme_Gerekenler",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Source File": "={{ $json.source_file }}",
+            "Vendor": "={{ $json.vendor }}",
+            "Invoice Date": "={{ $json.invoice_date }}",
+            "Invoice Number": "={{ $json.invoice_number }}",
+            "Subtotal": "={{ $json.subtotal }}",
+            "VAT Amount": "={{ $json.vat_amount }}",
+            "Total Amount": "={{ $json.total_amount }}",
+            "Currency": "={{ $json.currency }}",
+            "Confidence": "={{ $json.confidence }}",
+            "Review Reasons": "={{ $json.review_reasons }}",
+            "Error": "={{ $json.error }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-1006-4000-8000-000000000006",
+      "name": "Google Sheets - Inceleme Gerekenler",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        980,
+        360
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=⚠️ Fatura İnceleme Gerekli (HITL)\nDosya: {{ $json.source_file }}\nSatıcı: {{ $json.vendor || 'Bilinmiyor' }}\nTutar: {{ $json.total_amount }} {{ $json.currency }}\nGüven: {{ $json.confidence }}\nNeden: {{ $json.review_reasons || $json.error }}",
+        "additionalFields": {}
+      },
+      "id": "a1b2c3d4-1007-4000-8000-000000000007",
+      "name": "Telegram - Review Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        980,
+        520
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoices (Python API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Invoices (Python API)": {
+      "main": [
+        [
+          {
+            "node": "Split Approved",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Needs Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Approved": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Onaylananlar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Needs Review": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Inceleme Gerekenler",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram - Review Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "versionId": "11111111-1111-4111-8111-111111111111",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

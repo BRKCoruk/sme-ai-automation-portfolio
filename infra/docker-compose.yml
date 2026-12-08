@@ -1,0 +1,31 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: sme-automation-n8n
+    restart: unless-stopped
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    env_file:
+      - ../.env
+    environment:
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      - WEBHOOK_URL=${N8N_PROTOCOL:-http}://${N8N_HOST:-localhost}:${N8N_PORT:-5678}/
+      - GENERIC_TIMEZONE=${N8N_TIMEZONE:-Europe/Istanbul}
+      - TZ=${N8N_TIMEZONE:-Europe/Istanbul}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-dev-local-encryption-key-change-me}
+      - N8N_SECURE_COOKIE=false
+      - N8N_RUNNERS_ENABLED=true
+      # Allow workflows to call local Ollama or local FastAPI bridge running on the host
+      - LLM_BASE_URL=http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ../demo-1-invoice-parser/sample_data:/data/invoices:ro
+      - ../demo-1-invoice-parser/output:/data/output
+
+volumes:
+  n8n_data:
+    name: sme_automation_n8n_data

@@ -1,0 +1,26 @@
+[
+  {
+    "sender_name": "Mehmet Kaya",
+    "sender_email": "mehmet.kaya@anadolumakina.example.com",
+    "company": "Anadolu Makina Sanayi A.S.",
+    "subject": "Acil: 40 Kullanici Icin Yillik Teklif Talebi",
+    "message": "Merhaba, bu hafta Cuma gunune kadar yonetim kuruluna sunmak uzere 40 kullanicilik otomasyon paketi ve kurulum takvimi icin fiyat teklifi rica ediyoruz. Cok acil donus bekliyoruz.",
+    "source": "web_form"
+  },
+  {
+    "sender_name": "Sarah Jenkins",
+    "sender_email": "s.jenkins@northstar-retail.example.com",
+    "company": "Northstar Retail Ltd.",
+    "subject": "Question regarding Invoice #INV-2026-0038 VAT line",
+    "message": "Hi team, we received Invoice #INV-2026-0038 yesterday, and our accounting department noticed our UK VAT registration number is missing from the header. Could you please send an updated PDF copy?",
+    "source": "google_sheets"
+  },
+  {
+    "sender_name": "Alex GrowthBoost",
+    "sender_email": "promo@rank1seo-blast.example.com",
+    "company": "Rank1 SEO Agency",
+    "subject": "GUARANTEED #1 GOOGLE RANKING IN 7 DAYS!!!",
+    "message": "Hello dear business owner! Buy 5000 high-DA backlinks today for only $49 and skyrocket your crypto and ecommerce traffic overnight! Reply NOW for discount!",
+    "source": "web_form"
+  }
+]

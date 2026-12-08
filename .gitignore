@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets & local config
+.env
+*.local.env
+credentials.json
+token.json
+
+# Generated outputs (keep sample_data PDFs optional, ignore generated reports)
+demo-1-invoice-parser/output/
+demo-2-lead-triage/output/
+*.xlsx
+*.csv
+
+# Private local sales & recording docs (keep off public GitHub)
+docs/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
