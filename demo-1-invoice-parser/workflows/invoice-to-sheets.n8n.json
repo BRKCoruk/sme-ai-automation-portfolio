@@ -70,7 +70,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": "Onaylananlar",
+          "value": "Approved",
           "mode": "name"
         },
         "columns": {
@@ -90,7 +90,7 @@
         "options": {}
       },
       "id": "a1b2c3d4-1005-4000-8000-000000000005",
-      "name": "Google Sheets - Onaylananlar",
+      "name": "Google Sheets - Approved",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
@@ -114,7 +114,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": "Inceleme_Gerekenler",
+          "value": "Needs_Review",
           "mode": "name"
         },
         "columns": {
@@ -136,7 +136,7 @@
         "options": {}
       },
       "id": "a1b2c3d4-1006-4000-8000-000000000006",
-      "name": "Google Sheets - Inceleme Gerekenler",
+      "name": "Google Sheets - Needs Review",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
@@ -153,7 +153,7 @@
     {
       "parameters": {
         "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
-        "text": "={{ '⚠️ Fatura İnceleme Gerekli (HITL)\\nDosya: ' + ($json.source_file || '').replaceAll('_', '\\\\_') + '\\nSatıcı: ' + ($json.vendor || 'Bilinmiyor') + '\\nTutar: ' + $json.total_amount + ' ' + $json.currency + '\\nGüven: ' + $json.confidence + '\\nNeden: ' + ($json.review_reasons || $json.error || '') }}",
+        "text": "={{ '⚠️ Invoice Needs Review (HITL)\\nFile: ' + ($json.source_file || '').replaceAll('_', '\\\\_') + '\\nVendor: ' + ($json.vendor || 'Unknown') + '\\nTotal: ' + $json.total_amount + ' ' + $json.currency + '\\nConfidence: ' + $json.confidence + '\\nReasons: ' + ($json.review_reasons || $json.error || '') }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -206,7 +206,7 @@
       "main": [
         [
           {
-            "node": "Google Sheets - Onaylananlar",
+            "node": "Google Sheets - Approved",
             "type": "main",
             "index": 0
           }
@@ -217,7 +217,7 @@
       "main": [
         [
           {
-            "node": "Google Sheets - Inceleme Gerekenler",
+            "node": "Google Sheets - Needs Review",
             "type": "main",
             "index": 0
           },

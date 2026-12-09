@@ -25,6 +25,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to JSON file containing a list of lead submissions.",
     )
     parser.add_argument(
+        "--lang",
+        choices=["en", "tr"],
+        default=None,
+        help="Notification language (default: OUTPUT_LANG env or 'en').",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Print full JSON triage results.",
@@ -36,6 +42,15 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     repo_root = Path(__file__).resolve().parents[2]
     config = TriageConfig.from_env(env_file=repo_root / ".env")
+    if args.lang:
+        config = TriageConfig(
+            base_url=config.base_url,
+            api_key=config.api_key,
+            model=config.model,
+            confidence_threshold=config.confidence_threshold,
+            timeout_seconds=config.timeout_seconds,
+            output_lang=args.lang,
+        )
 
     raw_items = json.loads(args.input.read_text(encoding="utf-8"))
     leads = [LeadSubmission.model_validate(item) for item in raw_items]

@@ -6,6 +6,10 @@ Idempotent startup script for SME AI Automation Portfolio local stack:
   3. Unified FastAPI bridge (http://localhost:8000/health)
 #>
 
+param(
+    [switch]$Foreground
+)
+
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $DockerBin = "C:\Program Files\Docker\Docker\resources\bin"
@@ -94,12 +98,30 @@ if (Test-HttpOk "http://localhost:5678/healthz") {
 # 3. Unified FastAPI bridge (Demo 1 + Demo 2 on port 8000)
 if (Test-HttpOk "http://localhost:8000/health") {
     Write-Output "[OK] FastAPI bridge already running (http://localhost:8000/health)"
+    $models = (Invoke-RestMethod -Uri "http://localhost:11434/v1/models" -TimeoutSec 5).data | ForEach-Object { $_.id }
+    $apiHealth = Invoke-RestMethod -Uri "http://localhost:8000/health" -TimeoutSec 5
+    Write-Output ""
+    Write-Output "=== ALL SERVICES READY ==="
+    Write-Output ("Ollama Models : " + ($models -join ", "))
+    Write-Output "n8n UI        : http://localhost:5678"
+    Write-Output ("FastAPI Bridge: http://localhost:8000/health (model=" + $apiHealth.model + ")")
 } else {
     Write-Output "[..] Starting FastAPI bridge on port 8000..."
     $uvicornExe = Join-Path $RepoRoot ".venv\Scripts\uvicorn.exe"
     if (-not (Test-Path $uvicornExe)) {
         Write-Error "[FAIL] .venv not found at $uvicornExe"
         exit 1
+    }
+    if ($Foreground) {
+        $models = (Invoke-RestMethod -Uri "http://localhost:11434/v1/models" -TimeoutSec 5).data | ForEach-Object { $_.id }
+        Write-Output ""
+        Write-Output "=== STARTING FASTAPI IN FOREGROUND (KEEPING STACK ALIVE) ==="
+        Write-Output ("Ollama Models : " + ($models -join ", "))
+        Write-Output "n8n UI        : http://localhost:5678"
+        Write-Output "FastAPI Bridge: http://localhost:8000/health"
+        Set-Location $RepoRoot
+        & $uvicornExe --app-dir infra dev_server:app --host 0.0.0.0 --port 8000
+        exit $LASTEXITCODE
     }
     Start-Process -FilePath $uvicornExe `
         -ArgumentList "--app-dir", "infra", "dev_server:app", "--host", "0.0.0.0", "--port", "8000" `
@@ -115,13 +137,13 @@ if (Test-HttpOk "http://localhost:8000/health") {
         exit 1
     }
     Write-Output "[OK] FastAPI bridge started (http://localhost:8000/health)"
-}
 
-# Final verified summary
-$models = (Invoke-RestMethod -Uri "http://localhost:11434/v1/models" -TimeoutSec 5).data | ForEach-Object { $_.id }
-$apiHealth = Invoke-RestMethod -Uri "http://localhost:8000/health" -TimeoutSec 5
-Write-Output ""
-Write-Output "=== ALL SERVICES READY ==="
-Write-Output ("Ollama Models : " + ($models -join ", "))
-Write-Output "n8n UI        : http://localhost:5678"
-Write-Output ("FastAPI Bridge: http://localhost:8000/health (model=" + $apiHealth.model + ")")
+    # Final verified summary
+    $models = (Invoke-RestMethod -Uri "http://localhost:11434/v1/models" -TimeoutSec 5).data | ForEach-Object { $_.id }
+    $apiHealth = Invoke-RestMethod -Uri "http://localhost:8000/health" -TimeoutSec 5
+    Write-Output ""
+    Write-Output "=== ALL SERVICES READY ==="
+    Write-Output ("Ollama Models : " + ($models -join ", "))
+    Write-Output "n8n UI        : http://localhost:5678"
+    Write-Output ("FastAPI Bridge: http://localhost:8000/health (model=" + $apiHealth.model + ")")
+}

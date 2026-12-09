@@ -22,8 +22,8 @@ flowchart LR
     subgraph Demo1["Demo 1: PDF Invoice Parser"]
         P["PDF Invoices (sample_data/)"] --> PY1["pypdf + OpenAI-Compatible LLM (Pydantic)"]
         PY1 --> CHK1{"confidence >= 0.85\n& math valid?"}
-        CHK1 -- "Yes" --> EX1["Excel: Onaylananlar\n& Google Sheets"]
-        CHK1 -- "No" --> EX2["Excel: Inceleme_Gerekenler\n+ Telegram Alert"]
+        CHK1 -- "Yes" --> EX1["Excel: Approved\n& Google Sheets"]
+        CHK1 -- "No" --> EX2["Excel: Needs_Review\n+ Telegram Alert"]
     end
 
     subgraph Demo2["Demo 2: Lead Triage (HITL)"]
@@ -98,9 +98,9 @@ python -m venv .venv
 # Run batch extraction with local Ollama
 .\.venv\Scripts\python.exe demo-1-invoice-parser\src\cli.py --json
 ```
-Output workbook: `demo-1-invoice-parser/output/invoices_report.xlsx` with two tabs:
-- `Onaylananlar` (clean, math-verified invoices with `confidence >= 0.85`)
-- `Inceleme_Gerekenler` (flagged records with exact review reasons)
+Output workbook: `demo-1-invoice-parser/output/invoices_report.xlsx` with two tabs (pass `--lang tr` or set `OUTPUT_LANG=tr` for Turkish `Onaylananlar` / `Inceleme_Gerekenler`):
+- `Approved` (clean, math-verified invoices with `confidence >= 0.85`)
+- `Needs_Review` (flagged records with exact review reasons)
 
 To expose Demo 1 to n8n:
 ```bash

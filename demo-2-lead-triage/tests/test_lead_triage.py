@@ -51,7 +51,12 @@ def test_evaluate_triage_routes_high_urgency_quote_to_draft_and_notify() -> None
     res = evaluate_triage(lead, decision, confidence_threshold=0.80)
     assert res.recommended_action == "create_gmail_draft_and_notify"
     assert res.decision.requires_human_review is True
-    assert res.notification_text.startswith("[HIGH URGENCY]")
+    assert res.notification_text.startswith("[HIGH URGENCY] New Lead Triage")
+    assert "Gmail draft ready" in res.notification_text
+
+    res_tr = evaluate_triage(lead, decision, confidence_threshold=0.80, lang="tr")
+    assert res_tr.notification_text.startswith("[HIGH URGENCY] Yeni Talep")
+    assert "Gmail taslağı hazırlandı" in res_tr.notification_text
 
 
 def test_evaluate_triage_blocks_spam_and_low_confidence_from_draft_creation() -> None:

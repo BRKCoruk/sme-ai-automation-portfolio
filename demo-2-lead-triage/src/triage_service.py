@@ -31,10 +31,11 @@ Analyze the incoming inquiry and return ONLY a valid JSON object matching these 
 - "confidence": float between 0.0 and 1.0
 
 Strict rules:
-1. Language matching: If the sender's message is in Turkish, write "suggested_reply_subject" and "suggested_reply_body" in Turkish. If in English, write them in English.
-2. Safety & no commitments: Never invent or promise binding prices, discounts, SLAs, or delivery dates in "suggested_reply_body". Thank them, confirm receipt, and state that a team specialist will review and follow up shortly.
-3. Spam / unsolicited cold outreach: Classify SEO cold pitches, crypto promos, link-building offers, or irrelevant bulk blasts as "spam_or_other" with urgency "low".
-4. Urgency: Use "high" for urgent deadlines, production issues, or time-sensitive quote requests; "medium" for standard inquiries; "low" for non-urgent or spam.
+1. Language matching: Write "summary", "suggested_reply_subject", and "suggested_reply_body" in the SAME language as the incoming message (Turkish for Turkish messages, English for English messages).
+2. Categories: Use "billing" for any invoice, VAT/KDV, tax ID, payment, or receipt questions; "sales_quote" for pricing/proposal requests; "technical_support" for software/API bugs or outages; "partnership" for reseller/agency deals; "spam_or_other" for SEO cold pitches, crypto promos, backlinks, or unsolicited bulk blasts.
+3. Safety & no commitments: Never invent or promise binding prices, discounts, SLAs, or delivery dates in "suggested_reply_body". Thank them, confirm receipt, and state that a team specialist will review and follow up shortly.
+4. Spam / unsolicited cold outreach: Classify SEO cold pitches, crypto promos, link-building offers, or irrelevant bulk blasts as "spam_or_other" with urgency "low", and set "suggested_reply_subject" and "suggested_reply_body" to "N/A (spam - no reply)" in the incoming message's language.
+5. Urgency: Use "high" for urgent deadlines, production issues, or time-sensitive quote requests; "medium" for standard inquiries; "low" for non-urgent or spam.
 """
 
 
@@ -47,6 +48,7 @@ class TriageConfig:
     model: str
     confidence_threshold: float = 0.80
     timeout_seconds: float = 60.0
+    output_lang: str = "en"
 
     @classmethod
     def from_env(cls, env_file: Path | None = None) -> TriageConfig:
@@ -57,6 +59,7 @@ class TriageConfig:
             model=os.getenv("LLM_MODEL", "llama3.1:8b"),
             confidence_threshold=float(os.getenv("TRIAGE_CONFIDENCE_THRESHOLD", "0.80")),
             timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60.0")),
+            output_lang=os.getenv("OUTPUT_LANG", "en"),
         )
 
 
@@ -78,7 +81,11 @@ def classify_lead(
         timeout=config.timeout_seconds,
     )
 
+    effective_lang = "tr" if (lead.lang or config.output_lang or "en").strip().lower() == "tr" else "en"
+    lang_instruction = "Turkish (Türkçe)" if effective_lang == "tr" else "English"
+
     user_prompt = (
+        f"Output Language for summary and draft reply: {lang_instruction}\n"
         f"Source: {lead.source}\n"
         f"Sender Name: {lead.sender_name}\n"
         f"Sender Email: {lead.sender_email}\n"
@@ -103,6 +110,7 @@ def classify_lead(
             lead=lead,
             decision=decision,
             confidence_threshold=config.confidence_threshold,
+            lang=lead.lang or config.output_lang,
         )
     except Exception as exc:  # noqa: BLE001 — fail-safe route to manual review
         fallback_decision = LeadTriageDecision(
@@ -118,6 +126,7 @@ def classify_lead(
             lead=lead,
             decision=fallback_decision,
             confidence_threshold=config.confidence_threshold,
+            lang=lead.lang or config.output_lang,
         )
 
 

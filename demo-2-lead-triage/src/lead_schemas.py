@@ -16,6 +16,7 @@ class LeadSubmission(BaseModel):
     subject: str = ""
     message: str = Field(..., min_length=1)
     source: str = "web_form"
+    lang: str | None = None
 
     @field_validator("sender_name", "sender_email", "company", "subject", "message", "source")
     @classmethod
@@ -55,8 +56,10 @@ def evaluate_triage(
     lead: LeadSubmission,
     decision: LeadTriageDecision,
     confidence_threshold: float = 0.80,
+    lang: str = "en",
 ) -> LeadTriageResponse:
     """Apply deterministic HITL routing rules on top of the LLM classification."""
+    normalized_lang = "tr" if (lang or "").strip().lower() == "tr" else "en"
     normalized_decision = decision
     if decision.urgency == "high" and not decision.requires_human_review:
         normalized_decision = decision.model_copy(update={"requires_human_review": True})
@@ -72,20 +75,34 @@ def evaluate_triage(
 
     urgency_prefix = "[HIGH URGENCY] " if normalized_decision.urgency == "high" else ""
     company_label = f" ({lead.company})" if lead.company else ""
-    action_line = (
-        "Gmail taslağı hazırlandı — onayınız bekleniyor."
-        if recommended_action == "create_gmail_draft_and_notify"
-        else "Spam veya düşük güven nedeniyle taslak oluşturulmadı — manuel inceleme gerekli."
-    )
-
-    notification_text = (
-        f"{urgency_prefix}Yeni Talep Ön Değerlendirmesi\n"
-        f"Gönderen: {lead.sender_name}{company_label} <{lead.sender_email}>\n"
-        f"Kategori: {normalized_decision.category} | Aciliyet: {normalized_decision.urgency} "
-        f"| Güven: {normalized_decision.confidence:.2f}\n"
-        f"Özet: {normalized_decision.summary}\n"
-        f"Durum: {action_line}"
-    )
+    if normalized_lang == "tr":
+        action_line = (
+            "Gmail taslağı hazırlandı — onayınız bekleniyor."
+            if recommended_action == "create_gmail_draft_and_notify"
+            else "Spam veya düşük güven nedeniyle taslak oluşturulmadı — manuel inceleme gerekli."
+        )
+        notification_text = (
+            f"{urgency_prefix}Yeni Talep Ön Değerlendirmesi\n"
+            f"Gönderen: {lead.sender_name}{company_label} <{lead.sender_email}>\n"
+            f"Kategori: {normalized_decision.category} | Aciliyet: {normalized_decision.urgency} "
+            f"| Güven: {normalized_decision.confidence:.2f}\n"
+            f"Özet: {normalized_decision.summary}\n"
+            f"Durum: {action_line}"
+        )
+    else:
+        action_line = (
+            "Gmail draft ready — awaiting human approval."
+            if recommended_action == "create_gmail_draft_and_notify"
+            else "No draft created (spam or low confidence) — manual review required."
+        )
+        notification_text = (
+            f"{urgency_prefix}New Lead Triage\n"
+            f"Sender: {lead.sender_name}{company_label} <{lead.sender_email}>\n"
+            f"Category: {normalized_decision.category} | Urgency: {normalized_decision.urgency} "
+            f"| Confidence: {normalized_decision.confidence:.2f}\n"
+            f"Summary: {normalized_decision.summary}\n"
+            f"Status: {action_line}"
+        )
 
     return LeadTriageResponse(
         lead=lead,

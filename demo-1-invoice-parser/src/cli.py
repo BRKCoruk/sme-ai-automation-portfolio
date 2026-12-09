@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -31,6 +32,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Directory where Excel and CSV outputs will be written.",
     )
     parser.add_argument(
+        "--lang",
+        choices=["en", "tr"],
+        default=None,
+        help="Output spreadsheet language (default: OUTPUT_LANG env or 'en').",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Print full JSON summary (helpful for n8n Execute Command or debugging).",
@@ -42,9 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     repo_root = Path(__file__).resolve().parents[2]
     config = LLMConfig.from_env(env_file=repo_root / ".env")
+    lang = args.lang or os.getenv("OUTPUT_LANG", "en")
 
     results = process_directory(args.input, config=config)
-    report = export_results(results, args.output)
+    report = export_results(results, args.output, lang=lang)
 
     payload = {
         "summary": {
@@ -53,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
             "needs_review_count": report.needs_review_count,
             "model": config.model,
             "confidence_threshold": config.confidence_threshold,
+            "lang": lang,
         },
         "files": {
             "excel": str(report.excel_path),

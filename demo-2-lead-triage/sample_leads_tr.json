@@ -1,0 +1,26 @@
+[
+  {
+    "sender_name": "Mehmet Kaya",
+    "sender_email": "mehmet.kaya@anadolumakina.example.com",
+    "company": "Anadolu Makina Sanayi A.Ş.",
+    "subject": "Acil: 40 Kullanıcı İçin Yıllık Teklif Talebi",
+    "message": "Merhaba, bu hafta Cuma gününe kadar yönetim kuruluna sunmak üzere 40 kullanıcılık otomasyon paketi ve kurulum takvimi için fiyat teklifi rica ediyoruz. Çok acil dönüş bekliyoruz.",
+    "source": "web_form"
+  },
+  {
+    "sender_name": "Zeynep Arslan",
+    "sender_email": "z.arslan@kuzeyperakende.example.com",
+    "company": "Kuzey Perakende Ltd.",
+    "subject": "#INV-2026-0038 Fatura KDV Satırı Hakkında",
+    "message": "Merhaba, dün ilettiğiniz #INV-2026-0038 numaralı faturada vergi numaramızın eksik olduğunu fark ettik. Güncellenmiş PDF kopyasını paylaşabilir misiniz?",
+    "source": "google_sheets"
+  },
+  {
+    "sender_name": "HızlıSEO Pro",
+    "sender_email": "promo@hizliseo-blast.example.com",
+    "company": "Rank1 SEO Ajansı",
+    "subject": "7 GÜNDE %100 GARANTİLİ GOOGLE 1. SIRA!!!",
+    "message": "Değerli işletme sahibi! Sadece 49$ karşılığında 5000 backlink paketi alın, kripto ve e-ticaret trafiğinizi bir gecede uçurun! İndirim için HEMEN yanıtlayın!",
+    "source": "web_form"
+  }
+]

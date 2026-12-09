@@ -1,10 +1,10 @@
 [
   {
-    "sender_name": "Mehmet Kaya",
-    "sender_email": "mehmet.kaya@anadolumakina.example.com",
-    "company": "Anadolu Makina Sanayi A.S.",
-    "subject": "Acil: 40 Kullanici Icin Yillik Teklif Talebi",
-    "message": "Merhaba, bu hafta Cuma gunune kadar yonetim kuruluna sunmak uzere 40 kullanicilik otomasyon paketi ve kurulum takvimi icin fiyat teklifi rica ediyoruz. Cok acil donus bekliyoruz.",
+    "sender_name": "Marcus Vance",
+    "sender_email": "m.vance@apexindustrial.example.com",
+    "company": "Apex Industrial Corp.",
+    "subject": "Urgent: Annual Quote Request for 40 Users",
+    "message": "Hi team, we need a pricing proposal and onboarding timeline for a 40-seat workflow automation package before Friday's board meeting. Please get back to us urgently.",
     "source": "web_form"
   },
   {

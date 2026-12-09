@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,7 @@ app = FastAPI(
 class ExtractBatchRequest(BaseModel):
     input_dir: str | None = None
     output_dir: str | None = None
+    lang: str | None = None
 
 
 @app.get("/health")
@@ -46,8 +48,9 @@ def extract_batch(payload: ExtractBatchRequest | None = None) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=f"Input directory does not exist: {input_dir}")
 
     config = LLMConfig.from_env(env_file=REPO_ROOT / ".env")
+    lang = req.lang or os.getenv("OUTPUT_LANG", "en")
     results = process_directory(input_dir, config=config)
-    report = export_results(results, output_dir)
+    report = export_results(results, output_dir, lang=lang)
 
     return {
         "summary": {
@@ -56,6 +59,7 @@ def extract_batch(payload: ExtractBatchRequest | None = None) -> dict[str, Any]:
             "needs_review_count": report.needs_review_count,
             "model": config.model,
             "confidence_threshold": config.confidence_threshold,
+            "lang": lang,
         },
         "files": {
             "excel": str(report.excel_path),

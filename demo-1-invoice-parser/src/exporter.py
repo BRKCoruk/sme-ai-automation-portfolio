@@ -12,7 +12,7 @@ from openpyxl.utils import get_column_letter
 
 from schemas import InvoiceProcessingResult
 
-APPROVED_COLUMNS = [
+APPROVED_COLUMNS_EN = [
     ("source_file", "Source File"),
     ("vendor", "Vendor"),
     ("invoice_date", "Invoice Date"),
@@ -24,10 +24,35 @@ APPROVED_COLUMNS = [
     ("confidence", "Confidence"),
 ]
 
-REVIEW_COLUMNS = APPROVED_COLUMNS + [
+REVIEW_COLUMNS_EN = APPROVED_COLUMNS_EN + [
     ("review_reasons", "Review Reasons"),
     ("error", "Error"),
 ]
+
+APPROVED_COLUMNS_TR = [
+    ("source_file", "Kaynak Dosya"),
+    ("vendor", "Satıcı"),
+    ("invoice_date", "Fatura Tarihi"),
+    ("invoice_number", "Fatura No"),
+    ("subtotal", "Ara Toplam"),
+    ("vat_amount", "KDV Tutarı"),
+    ("total_amount", "Genel Toplam"),
+    ("currency", "Para Birimi"),
+    ("confidence", "Güven"),
+]
+
+REVIEW_COLUMNS_TR = APPROVED_COLUMNS_TR + [
+    ("review_reasons", "İnceleme Nedenleri"),
+    ("error", "Hata"),
+]
+
+APPROVED_COLUMNS = APPROVED_COLUMNS_EN
+REVIEW_COLUMNS = REVIEW_COLUMNS_EN
+
+SHEET_NAMES = {
+    "en": ("Approved", "Needs_Review"),
+    "tr": ("Onaylananlar", "Inceleme_Gerekenler"),
+}
 
 
 @dataclass(frozen=True)
@@ -84,8 +109,17 @@ def _write_csv(path: Path, rows: list[dict[str, str | float | None]], columns: l
             writer.writerow(row)
 
 
-def export_results(results: list[InvoiceProcessingResult], output_dir: Path) -> ExportReport:
-    """Split results into ``Onaylananlar`` and ``Inceleme_Gerekenler`` Excel tabs and CSVs."""
+def export_results(
+    results: list[InvoiceProcessingResult],
+    output_dir: Path,
+    lang: str = "en",
+) -> ExportReport:
+    """Split results into Approved/Needs_Review (or Turkish equivalents) Excel tabs and CSVs."""
+    normalized_lang = "tr" if (lang or "").strip().lower() == "tr" else "en"
+    approved_title, review_title = SHEET_NAMES[normalized_lang]
+    approved_cols = APPROVED_COLUMNS_TR if normalized_lang == "tr" else APPROVED_COLUMNS_EN
+    review_cols = REVIEW_COLUMNS_TR if normalized_lang == "tr" else REVIEW_COLUMNS_EN
+
     output_dir.mkdir(parents=True, exist_ok=True)
 
     approved_rows = [r.to_flat_row() for r in results if r.status == "approved"]
@@ -94,17 +128,17 @@ def export_results(results: list[InvoiceProcessingResult], output_dir: Path) -> 
     excel_path = output_dir / "invoices_report.xlsx"
     wb = Workbook()
     approved_ws = wb.active
-    approved_ws.title = "Onaylananlar"
-    _write_sheet(approved_ws, approved_rows, APPROVED_COLUMNS, header_hex="1B365D")
+    approved_ws.title = approved_title
+    _write_sheet(approved_ws, approved_rows, approved_cols, header_hex="1B365D")
 
-    review_ws = wb.create_sheet(title="Inceleme_Gerekenler")
-    _write_sheet(review_ws, review_rows, REVIEW_COLUMNS, header_hex="991B1B")
+    review_ws = wb.create_sheet(title=review_title)
+    _write_sheet(review_ws, review_rows, review_cols, header_hex="991B1B")
     wb.save(excel_path)
 
     approved_csv = output_dir / "approved.csv"
     review_csv = output_dir / "needs_review.csv"
-    _write_csv(approved_csv, approved_rows, APPROVED_COLUMNS)
-    _write_csv(review_csv, review_rows, REVIEW_COLUMNS)
+    _write_csv(approved_csv, approved_rows, approved_cols)
+    _write_csv(review_csv, review_rows, review_cols)
 
     return ExportReport(
         excel_path=excel_path,

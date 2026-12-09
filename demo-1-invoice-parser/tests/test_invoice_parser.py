@@ -142,9 +142,16 @@ def test_process_directory_and_export_excel_csv(tmp_path: Path) -> None:
     assert report.needs_review_count == 1
 
     wb = load_workbook(report.excel_path)
-    assert wb.sheetnames == ["Onaylananlar", "Inceleme_Gerekenler"]
-    assert wb["Onaylananlar"].max_row == 5  # 1 header + 4 rows
-    assert wb["Inceleme_Gerekenler"].max_row == 2  # 1 header + 1 row
+    assert wb.sheetnames == ["Approved", "Needs_Review"]
+    assert wb["Approved"].max_row == 5  # 1 header + 4 rows
+    assert wb["Needs_Review"].max_row == 2  # 1 header + 1 row
+
+    tr_dir = tmp_path / "tr_out"
+    tr_report = export_results(results, tr_dir, lang="tr")
+    tr_wb = load_workbook(tr_report.excel_path)
+    assert tr_wb.sheetnames == ["Onaylananlar", "Inceleme_Gerekenler"]
+    assert tr_wb["Onaylananlar"].max_row == 5
+    assert tr_wb["Inceleme_Gerekenler"].max_row == 2
 
     with report.approved_csv_path.open("r", encoding="utf-8-sig") as handle:
         approved_csv_rows = list(csv.DictReader(handle))
@@ -188,6 +195,6 @@ def test_n8n_workflow_json_is_valid() -> None:
     data = json.loads(wf_path.read_text(encoding="utf-8"))
     node_names = {node["name"] for node in data["nodes"]}
     assert "Extract Invoices (Python API)" in node_names
-    assert "Google Sheets - Onaylananlar" in node_names
-    assert "Google Sheets - Inceleme Gerekenler" in node_names
+    assert "Google Sheets - Approved" in node_names
+    assert "Google Sheets - Needs Review" in node_names
     assert "Telegram - Review Alert" in node_names
